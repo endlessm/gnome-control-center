@@ -94,16 +94,9 @@ update_password_strength (CcPasswordDialog *self)
         self->password_hint_text = g_strdup (hint);
     }
 
-    if (strength_level > 1) {
-        gtk_widget_remove_css_class (GTK_WIDGET (self->password_entry), "error");
-    } else if (strlen (password) == 0) {
-        // gtk_widget_set_visible (GTK_WIDGET (self->password_entry_status_icon), FALSE);
-        // gtk_widget_set_visible (GTK_WIDGET (self->generate_password_button), TRUE);
-    } else {
-        gtk_widget_add_css_class (GTK_WIDGET (self->password_entry), "error");
-    }
+    gtk_widget_remove_css_class (GTK_WIDGET (self->password_entry), "error");
 
-    accept = strength_level > 1 || !enforcing;
+    accept = password[0] != '\0';
 
     verify = gtk_editable_get_text (GTK_EDITABLE (self->verify_entry));
     if (strlen (verify) == 0) {

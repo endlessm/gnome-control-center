@@ -208,7 +208,7 @@ update_password_strength (CcAddUserDialog *self)
 
     pw_strength (password, NULL, username, &hint, &strength_level, &enforcing);
     valid = strength_level > 1;
-    accept = valid || !enforcing;
+    accept = TRUE;
 
     gtk_level_bar_set_value (self->strength_indicator, strength_level);
 
