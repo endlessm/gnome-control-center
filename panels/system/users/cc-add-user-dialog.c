@@ -33,6 +33,7 @@
 #include "user-utils.h"
 
 #define PASSWORD_CHECK_TIMEOUT 600
+#define DEFAULT_USERNAME "user"
 
 static void dialog_validate (CcAddUserDialog *self);
 
@@ -383,9 +384,25 @@ password_page_validate (CcAddUserDialog *self)
 }
 
 static void
+set_default_username (CcAddUserDialog *self)
+{
+    g_autofree gchar *default_username = g_strdup (DEFAULT_USERNAME);
+    gint i = 0;
+
+    while (is_username_used (default_username)) {
+        g_clear_pointer (&default_username, g_free);
+        default_username = g_strdup_printf (DEFAULT_USERNAME "%d", ++i);
+    }
+
+    gtk_editable_set_text (GTK_EDITABLE (self->username_row), default_username);
+}
+
+static void
 cc_add_user_dialog_init (CcAddUserDialog *self)
 {
     gtk_widget_init_template (GTK_WIDGET (self));
+
+    set_default_username (self);
 
     self->cancellable = g_cancellable_new ();
 
