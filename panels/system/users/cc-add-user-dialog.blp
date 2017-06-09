@@ -97,6 +97,21 @@ template $CcAddUserDialog: Adw.Dialog {
               CheckButton password_login_radio {
                 valign: center;
                 active: true;
+                toggled => $password_mode_changed_cb(template);
+              }
+            }
+
+            Adw.ActionRow {
+              activatable-widget: no_password_radio;
+              title: _("Do not require a password when logging in");
+              use-underline: true;
+
+              [prefix]
+              CheckButton no_password_radio {
+                valign: center;
+                use-underline: true;
+                group: password_login_radio;
+                toggled => $password_mode_changed_cb(template);
               }
             }
 
@@ -110,7 +125,7 @@ template $CcAddUserDialog: Adw.Dialog {
                 valign: center;
                 use-underline: true;
                 group: password_login_radio;
-                toggled => $password_radio_changed_cb(template);
+                toggled => $password_mode_changed_cb(template);
               }
             }
           }

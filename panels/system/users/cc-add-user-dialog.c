@@ -48,6 +48,7 @@ struct _CcAddUserDialog {
     AdwPasswordEntryRow *password_row;
     GtkLevelBar *strength_indicator;
     CcEntryFeedback *password_hint;
+    GtkCheckButton *no_password_radio;
     GtkCheckButton *password_radio;
     AdwEntryRow *name_row;
     AdwActionRow *username_row;
@@ -353,12 +354,17 @@ verify_entry_changed_cb (CcAddUserDialog *self)
 }
 
 static void
-password_radio_changed_cb (CcAddUserDialog *self)
+password_mode_changed_cb (CcAddUserDialog *self)
 {
     gboolean active;
 
     active = gtk_check_button_get_active (GTK_CHECK_BUTTON (self->password_radio));
-    self->password_mode = active ? ACT_USER_PASSWORD_MODE_REGULAR : ACT_USER_PASSWORD_MODE_SET_AT_LOGIN;
+    if (active)
+        self->password_mode = ACT_USER_PASSWORD_MODE_REGULAR;
+    else if (gtk_check_button_get_active (GTK_CHECK_BUTTON (self->no_password_radio)))
+        self->password_mode = ACT_USER_PASSWORD_MODE_NONE;
+    else
+        self->password_mode = ACT_USER_PASSWORD_MODE_SET_AT_LOGIN;
     gtk_button_set_label (self->add_button, active ? _("_Next") : _("_Add"));
 
     dialog_validate (self);
@@ -491,6 +497,7 @@ cc_add_user_dialog_class_init (CcAddUserDialogClass *klass)
     gtk_widget_class_bind_template_child (widget_class, CcAddUserDialog, page);
     gtk_widget_class_bind_template_child (widget_class, CcAddUserDialog, password_hint);
     gtk_widget_class_bind_template_child (widget_class, CcAddUserDialog, password_row);
+    gtk_widget_class_bind_template_child (widget_class, CcAddUserDialog, no_password_radio);
     gtk_widget_class_bind_template_child (widget_class, CcAddUserDialog, password_radio);
     gtk_widget_class_bind_template_child (widget_class, CcAddUserDialog, name_row);
     gtk_widget_class_bind_template_child (widget_class, CcAddUserDialog, username_row);
@@ -509,7 +516,7 @@ cc_add_user_dialog_class_init (CcAddUserDialogClass *klass)
     gtk_widget_class_bind_template_callback (widget_class, create_user);
     gtk_widget_class_bind_template_callback (widget_class, password_entry_changed_cb);
     gtk_widget_class_bind_template_callback (widget_class, password_entry_key_press_event_cb);
-    gtk_widget_class_bind_template_callback (widget_class, password_radio_changed_cb);
+    gtk_widget_class_bind_template_callback (widget_class, password_mode_changed_cb);
     gtk_widget_class_bind_template_callback (widget_class, verify_entry_changed_cb);
     gtk_widget_class_bind_template_callback (widget_class, password_focus_out_event_cb);
     gtk_widget_class_bind_template_callback (widget_class, password_page_validate);
