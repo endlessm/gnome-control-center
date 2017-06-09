@@ -43,6 +43,7 @@ struct _CcPasswordDialog {
     AdwDialog parent_instance;
 
     GtkCheckButton *action_login_radio;
+    AdwActionRow *action_login_row;
     GtkCheckButton *action_none_radio;
     GtkCheckButton *action_now_radio;
     GtkButton *generate_password_button;
@@ -207,6 +208,8 @@ update_sensitivity (CcPasswordDialog *self)
         accept = update_password_strength (self);
         can_change = accept && strcmp (password, verify) == 0
                      && (self->old_password_ok || !gtk_widget_get_visible (GTK_WIDGET (self->old_password_entry)));
+    } else if (self->password_mode == ACT_USER_PASSWORD_MODE_NONE) {
+        can_change = self->old_password_ok || !gtk_widget_get_visible (GTK_WIDGET (self->old_password_entry));
     } else {
         can_change = TRUE;
     }
@@ -220,11 +223,11 @@ static void
 mode_change (CcPasswordDialog *self, ActUserPasswordMode mode)
 {
     gboolean active;
+    gboolean user_is_self = (act_user_get_uid (self->user) == getuid ());
 
     active = (mode == ACT_USER_PASSWORD_MODE_REGULAR);
     gtk_widget_set_sensitive (GTK_WIDGET (self->password_entry), self->old_password_ok);
     gtk_widget_set_sensitive (GTK_WIDGET (self->verify_entry), self->old_password_ok);
-    gtk_widget_set_sensitive (GTK_WIDGET (self->old_password_entry), active);
     self->changing_mode = TRUE;
     gtk_check_button_set_active (GTK_CHECK_BUTTON (self->action_now_radio), active);
     gtk_check_button_set_active (GTK_CHECK_BUTTON (self->action_login_radio),
@@ -232,6 +235,11 @@ mode_change (CcPasswordDialog *self, ActUserPasswordMode mode)
     gtk_check_button_set_active (GTK_CHECK_BUTTON (self->action_none_radio),
                                  (mode == ACT_USER_PASSWORD_MODE_NONE));
     self->changing_mode = FALSE;
+
+    if (user_is_self) {
+        gtk_widget_set_sensitive (GTK_WIDGET (self->old_password_entry),
+                                  act_user_get_password_mode (self->user) == ACT_USER_PASSWORD_MODE_REGULAR);
+    }
 
     self->password_mode = mode;
     update_sensitivity (self);
@@ -442,6 +450,7 @@ cc_password_dialog_class_init (CcPasswordDialogClass *klass)
                                                  "/org/gnome/control-center/system/users/cc-password-dialog.ui");
 
     gtk_widget_class_bind_template_child (widget_class, CcPasswordDialog, action_login_radio);
+    gtk_widget_class_bind_template_child (widget_class, CcPasswordDialog, action_login_row);
     gtk_widget_class_bind_template_child (widget_class, CcPasswordDialog, action_none_radio);
     gtk_widget_class_bind_template_child (widget_class, CcPasswordDialog, action_now_radio);
     gtk_widget_class_bind_template_child (widget_class, CcPasswordDialog, generate_password_button);
@@ -492,16 +501,15 @@ cc_password_dialog_new (ActUser *user)
             mode_change (self, mode);
         else
             mode_change (self, ACT_USER_PASSWORD_MODE_REGULAR);
-        gtk_widget_set_visible (GTK_WIDGET (self->password_on_next_login_group), FALSE);
 
         visible = (mode != ACT_USER_PASSWORD_MODE_NONE);
+        gtk_widget_set_visible (GTK_WIDGET (self->action_login_row), FALSE);
         gtk_widget_set_visible (GTK_WIDGET (self->old_password_entry), visible);
         self->old_password_ok = !visible;
 
         self->passwd_handler = passwd_init ();
     } else {
         mode_change (self, mode);
-        gtk_widget_set_visible (GTK_WIDGET (self->password_on_next_login_group), TRUE);
 
         gtk_widget_set_visible (GTK_WIDGET (self->old_password_entry), FALSE);
         self->old_password_ok = TRUE;
