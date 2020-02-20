@@ -176,6 +176,18 @@ template $CcAboutPage: Adw.NavigationPage {
         }
 
         Adw.PreferencesGroup {
+          /* Endless license attribution document */
+          LinkButton attribution_link {
+            /* Translators: A link to the terms of use of Endless OS. */
+            label: _("_Endless Terms of Use");
+            use-underline: true;
+            halign: center;
+            can-focus: false;
+            activate-link => $on_attribution_link_activate_cb(template);
+          }
+        }
+
+        Adw.PreferencesGroup {
           Adw.ButtonRow {
             start-icon-name: "edit-copy-symbolic";
             title: _("_Copy");

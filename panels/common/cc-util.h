@@ -20,6 +20,7 @@
 #pragma once
 
 #include <glib.h>
+#include <gtk/gtk.h>
 
 char *cc_util_normalize_casefold_and_unaccent (const char *str);
 char *cc_util_get_smart_date (GDateTime *date);
@@ -27,3 +28,5 @@ char *cc_util_get_smart_date_time (GDateTime *date);
 char *cc_util_time_to_string_text (gint64 msecs);
 char *cc_util_app_id_to_display_name (const char *app_id);
 char *cc_util_get_localized_weekday_name (gint iso_weekday_number);
+
+gboolean cc_util_show_endless_terms_of_use (GtkWindow *window);

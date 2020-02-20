@@ -23,6 +23,7 @@
 #include <config.h>
 
 #include "cc-about-page.h"
+#include "cc-util.h"
 #include "cc-hostname-entry.h"
 #include "cc-hostname.h"
 #include "info-cleanup.h"
@@ -143,6 +144,12 @@ on_release_notes_button_clicked_cb (CcAboutPage *self)
 
     launcher = gtk_uri_launcher_new (uri);
     gtk_uri_launcher_launch (launcher, GTK_WINDOW (gtk_widget_get_native (GTK_WIDGET (self))), NULL, NULL, NULL);
+}
+
+static gboolean
+on_attribution_link_activate_cb (CcAboutPage *self)
+{
+    return cc_util_show_endless_terms_of_use (GTK_WINDOW (gtk_widget_get_native (GTK_WIDGET (self))));
 }
 
 static char *
@@ -966,6 +973,7 @@ cc_about_page_class_init (CcAboutPageClass *klass)
     gtk_widget_class_bind_template_child (widget_class, CcAboutPage, processor_row);
     gtk_widget_class_bind_template_child (widget_class, CcAboutPage, virtualization_row);
 
+    gtk_widget_class_bind_template_callback (widget_class, on_attribution_link_activate_cb);
     gtk_widget_class_bind_template_callback (widget_class, on_copy_row_activated_cb);
     gtk_widget_class_bind_template_callback (widget_class, on_donate_button_clicked_cb);
     gtk_widget_class_bind_template_callback (widget_class, on_release_notes_button_clicked_cb);
