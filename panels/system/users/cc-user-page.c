@@ -24,6 +24,7 @@
 
 #undef G_LOG_DOMAIN
 #define G_LOG_DOMAIN "cc-user-page"
+#define FULL_NAME_MAX_LENGTH 80
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -659,6 +660,9 @@ cc_user_page_init (CcUserPage *self)
     g_autofree gchar *malcontent_control_path = NULL;
 
     gtk_widget_init_template (GTK_WIDGET (self));
+
+    gtk_text_set_max_length (GTK_TEXT (gtk_editable_get_delegate (GTK_EDITABLE (self->fullname_row))),
+                             FULL_NAME_MAX_LENGTH);
 
     self->avatar_chooser = cc_avatar_chooser_new ();
     gtk_menu_button_set_popover (self->avatar_edit_button, GTK_WIDGET (self->avatar_chooser));

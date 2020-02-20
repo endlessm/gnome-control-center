@@ -34,6 +34,7 @@
 
 #define PASSWORD_CHECK_TIMEOUT 600
 #define DEFAULT_USERNAME "user"
+#define FULL_NAME_MAX_LENGTH 80
 
 static void dialog_validate (CcAddUserDialog *self);
 
@@ -407,6 +408,9 @@ static void
 cc_add_user_dialog_init (CcAddUserDialog *self)
 {
     gtk_widget_init_template (GTK_WIDGET (self));
+
+    gtk_text_set_max_length (GTK_TEXT (gtk_editable_get_delegate (GTK_EDITABLE (self->name_row))),
+                             FULL_NAME_MAX_LENGTH);
 
     set_default_username (self);
 
