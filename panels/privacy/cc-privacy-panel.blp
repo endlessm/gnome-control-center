@@ -49,6 +49,15 @@ template $CcPrivacyPanel: $CcPanel {
           action-target: "'diagnostics'";
           visible: bind diagnostics_page.visible;
         }
+
+        $CcListRow {
+          title: _("_Metrics");
+          subtitle: _("Anonymous usage data");
+          icon-name: "org.gnome.Settings-device-diagnostics-symbolic";
+          show-arrow: true;
+          action-name: "navigation.push";
+          action-target: "'metrics'";
+        }
       }
 
       Adw.PreferencesGroup {
@@ -97,6 +106,9 @@ template $CcPrivacyPanel: $CcPanel {
 
   [subpage]
   $CcDiagnosticsPage diagnostics_page {}
+
+  [subpage]
+  $CcMetricsPage {}
 
   [subpage]
   $CcFirmwareSecurityPage security_page {}

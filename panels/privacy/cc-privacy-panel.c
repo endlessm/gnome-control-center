@@ -31,6 +31,7 @@
 #include "diagnostics/cc-diagnostics-page.h"
 #include "firmware-security/cc-firmware-security-page.h"
 #include "location/cc-location-page.h"
+#include "metrics/cc-metrics-page.h"
 #include "screen/cc-screen-page.h"
 #include "usage/cc-usage-page.h"
 
@@ -82,6 +83,7 @@ cc_privacy_panel_class_init (CcPrivacyPanelClass *klass)
     g_type_ensure (CC_TYPE_DIAGNOSTICS_PAGE);
     g_type_ensure (CC_TYPE_FIRMWARE_SECURITY_PAGE);
     g_type_ensure (CC_TYPE_LOCATION_PAGE);
+    g_type_ensure (CC_TYPE_METRICS_PAGE);
     g_type_ensure (CC_TYPE_SCREEN_PAGE);
     g_type_ensure (CC_TYPE_USAGE_PAGE);
 }

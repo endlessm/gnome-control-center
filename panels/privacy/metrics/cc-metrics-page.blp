@@ -1,0 +1,51 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $CcMetricsPage: Adw.NavigationPage {
+  title: _("Metrics");
+  tag: "metrics";
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      [end]
+      Switch enable_metrics_switch {
+        valign: center;
+        state-set => $on_metrics_switch_state_set(template);
+
+        accessibility {
+          label: _("Enable Metrics");
+        }
+      }
+    }
+
+    content: Stack stack {
+      StackPage {
+        child: Adw.StatusPage metrics_disabled_page {
+          icon-name: "action-unavailable-symbolic";
+          title: _("Metrics services turned off");
+          description: _("No anonymous usage data will be sent to Endless.");
+        };
+      }
+
+      StackPage {
+        child: Adw.PreferencesPage preferences_page {
+          Adw.PreferencesGroup {
+            title: _("Metrics");
+            description: _("Endless collects metrics on user behavior and actions. All data sent is anonymous. We use the data to improve the system.");
+
+            /* Endless license attribution document */
+            LinkButton attribution_link {
+              /* Translators: A link to the terms of use of Endless OS. */
+              label: _("_Endless Terms of Use");
+              use-underline: true;
+              halign: center;
+              can-focus: false;
+              activate-link => $on_attribution_link_activate_cb(template);
+            }
+          }
+        };
+      }
+    };
+  };
+}
