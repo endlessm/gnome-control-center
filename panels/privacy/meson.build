@@ -93,6 +93,7 @@ deps = common_deps + [
 ]
 
 deps = deps + [
+  accounts_dep,
   polkit_gobject_dep,
   m_dep,
 ]

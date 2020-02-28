@@ -25,7 +25,9 @@
 
 #include "panels/display/cc-display-config-manager.h"
 
+#include <act/act.h>
 #include <gio/gdesktopappinfo.h>
+#include <unistd.h>
 
 struct _CcScreenPage {
     AdwNavigationPage parent_instance;
@@ -162,6 +164,10 @@ update_display_config (CcScreenPage *self)
 static void
 cc_screen_page_init (CcScreenPage *self)
 {
+    ActUserManager *um;
+    ActUser *user;
+    gboolean automatic_login;
+
     gtk_widget_init_template (GTK_WIDGET (self));
 
     self->cancellable = g_cancellable_new ();
@@ -171,8 +177,19 @@ cc_screen_page_init (CcScreenPage *self)
     self->notification_settings = g_settings_new ("org.gnome.desktop.notifications");
     self->session_settings = g_settings_new ("org.gnome.desktop.session");
 
-    g_settings_bind (self->lock_settings, "lock-enabled", self->automatic_screen_lock_row, "active",
-                     G_SETTINGS_BIND_DEFAULT);
+    um = act_user_manager_get_default ();
+    user = act_user_manager_get_user_by_id (um, getuid ());
+    automatic_login = act_user_get_automatic_login (user);
+
+    if (automatic_login) {
+        /* The screen can't be locked when logging in automatically */
+        adw_switch_row_set_active (self->automatic_screen_lock_row, FALSE);
+        gtk_widget_set_sensitive (GTK_WIDGET (self->automatic_screen_lock_row), FALSE);
+        gtk_widget_set_sensitive (GTK_WIDGET (self->lock_after_row), FALSE);
+    } else {
+        g_settings_bind (self->lock_settings, "lock-enabled", self->automatic_screen_lock_row, "active",
+                         G_SETTINGS_BIND_DEFAULT);
+    }
 
     cc_number_row_bind_settings (self->lock_after_row, self->lock_settings, "lock-delay");
 
