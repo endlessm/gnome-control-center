@@ -52,6 +52,40 @@ template $CcAboutPage: Adw.NavigationPage {
         }
 
         Adw.PreferencesGroup {
+          Adw.ActionRow os_updates_row {
+            visible: false;
+            title: _("System Updates");
+
+            [suffix]
+            Box {
+              spacing: 12;
+              valign: center;
+
+              Spinner os_updates_spinner {
+                visible: false;
+              }
+
+              ProgressBar os_updates_progress {
+                visible: false;
+                show-text: true;
+                valign: center;
+                width-request: 150;
+              }
+
+              Button os_updates_button {
+                label: _("Check Now");
+                valign: center;
+                clicked => $on_updates_button_clicked_cb(template);
+              }
+            }
+
+            styles [
+              "property",
+            ]
+          }
+        }
+
+        Adw.PreferencesGroup {
           title: _("Software Information");
 
           Adw.ActionRow gnome_version_row {

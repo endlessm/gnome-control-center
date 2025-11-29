@@ -132,6 +132,14 @@ sources += gnome.gdbus_codegen(
   namespace: 'Gsd'
 )
 
+# EOS Updater D-Bus interface
+sources += gnome.gdbus_codegen(
+  'eos-updater-generated',
+  'about/eos-updater.xml',
+  interface_prefix: 'com.endlessm.',
+  namespace: 'Eos'
+)
+
 cflags += [
    '-DDATADIR="@0@"'.format(control_center_datadir),
    '-DSYSCONFDIR="@0@"'.format(control_center_sysconfdir),
